@@ -25,7 +25,7 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: 28px 20px;
       background: radial-gradient(circle at top, #fff9f5, var(--bg));
       font-family: "Mali", "Segoe UI", cursive, sans-serif;
       color: var(--ink);
@@ -38,7 +38,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
     }
 
     .hint {
@@ -46,51 +46,90 @@
       font-weight: 600;
       color: var(--muted);
       text-align: center;
-      transition: opacity 0.3s ease;
+      min-height: 24px;
+      transition: opacity 0.25s ease;
     }
 
-    /* Phong bì */
-    .envelope-wrap {
+    /* Phong bì + tờ giấy kẹp bên trong */
+    .stage {
       position: relative;
-      width: 320px;
-      height: 210px;
-      cursor: pointer;
-      perspective: 900px;
+      width: 330px;
+      padding-top: 120px; /* chừa chỗ cho tờ giấy thò lên */
       transition: transform 0.35s ease;
     }
 
-    .envelope-wrap:hover {
-      transform: translateY(-4px);
-    }
-
-    .envelope {
+    .envelope-wrap {
       position: relative;
       width: 100%;
-      height: 100%;
-      background: var(--env);
-      border-radius: 18px;
-      box-shadow: 0 18px 40px rgba(120, 72, 72, 0.16);
-      overflow: visible;
+      height: 215px;
+      cursor: pointer;
+      perspective: 1000px;
     }
 
-    .envelope::before {
-      content: "";
+    .envelope-back {
       position: absolute;
       inset: 0;
+      background: #dfb0b0;
       border-radius: 18px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.45), transparent 55%);
-      pointer-events: none;
+      box-shadow: 0 18px 40px rgba(120, 72, 72, 0.16);
+      z-index: 1;
     }
 
+    /* Tờ giấy nằm trong phong bì */
+    .paper-sheet {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 10px;
+      height: 185px;
+      background: var(--paper);
+      border-radius: 16px;
+      padding: 22px 20px;
+      border: 1px solid rgba(201, 100, 100, 0.18);
+      box-shadow: 0 10px 26px rgba(60, 47, 47, 0.12);
+      z-index: 2;
+      overflow: hidden;
+      transition:
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease;
+      cursor: pointer;
+    }
+
+    .paper-sheet h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .paper-sheet p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.75;
+      font-weight: 600;
+      white-space: pre-line;
+      color: var(--muted);
+    }
+
+    /* Mặt trước phong bì che nửa dưới tờ giấy */
     .pocket {
       position: absolute;
       inset: 0;
       border-radius: 18px;
       background: var(--env-dark);
-      clip-path: polygon(0 100%, 50% 42%, 100% 100%);
-      z-index: 3;
+      clip-path: polygon(0 38%, 50% 66%, 100% 38%, 100% 100%, 0 100%);
+      z-index: 4;
+      pointer-events: none;
     }
 
+    .pocket::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--env);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+    }
+
+    /* Nắp phong bì */
     .flap {
       position: absolute;
       top: 0;
@@ -100,8 +139,9 @@
       background: #ecc4c4;
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top center;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 4;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.01s linear 0.3s;
+      z-index: 5;
+      pointer-events: none;
     }
 
     .seal {
@@ -118,21 +158,41 @@
       place-items: center;
       font-size: 22px;
       box-shadow: 0 6px 16px rgba(201, 100, 100, 0.35);
-      z-index: 5;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 6;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
     }
 
-    /* Lá thư */
+    /* Trạng thái 1: Nắp mở, tờ giấy thò nửa ra */
+    .envelope-wrap.peeking .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrap.peeking .seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+    }
+
+    .envelope-wrap.peeking .paper-sheet {
+      transform: translateY(-98px);
+      z-index: 3;
+    }
+
+    /* Trạng thái 2: Rút hẳn thư ra để đọc */
+    .stage.reading .envelope-wrap {
+      display: none;
+    }
+
     .letter {
-      position: relative;
+      display: none;
       width: 100%;
       background: var(--paper);
       border-radius: 22px;
       padding: 30px 28px;
       box-shadow: 0 18px 45px rgba(60, 47, 47, 0.12);
       border: 1px solid rgba(201, 100, 100, 0.16);
-      display: none;
-      animation: riseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .letter.show {
@@ -143,7 +203,6 @@
       margin: 0 0 14px;
       font-size: 24px;
       font-weight: 700;
-      letter-spacing: -0.01em;
     }
 
     .letter p {
@@ -187,21 +246,6 @@
       color: var(--ink);
     }
 
-    .envelope-wrap.open .flap {
-      transform: rotateX(180deg);
-      z-index: 1;
-    }
-
-    .envelope-wrap.open .seal {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.6);
-      pointer-events: none;
-    }
-
-    .envelope-wrap.open {
-      display: none;
-    }
-
     .heart {
       position: fixed;
       bottom: -20px;
@@ -212,7 +256,7 @@
     }
 
     @keyframes riseIn {
-      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      from { opacity: 0; transform: translateY(26px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -226,12 +270,20 @@
 </head>
 <body>
   <main class="scene">
-    <div class="hint" id="hint">Chạm vào phong bì để mở thư nhé</div>
+    <div class="hint" id="hint">Chạm vào phong bì để mở nắp nhé</div>
 
-    <div class="envelope-wrap" id="envelopeWrap" role="button" tabindex="0" aria-label="Mở thư">
-      <div class="envelope">
-        <div class="flap"></div>
+    <div class="stage" id="stage">
+      <div class="envelope-wrap" id="envelopeWrap" role="button" tabindex="0" aria-label="Mở thư">
+        <div class="envelope-back"></div>
+
+        <div class="paper-sheet" id="paperSheet" title="Chạm để rút thư ra">
+          <h2>Gửi Tăng Hoàng Khải,</h2>
+          <p>Bao tuần, bao tháng
+Ngàn câu như một...</p>
+        </div>
+
         <div class="pocket"></div>
+        <div class="flap"></div>
         <div class="seal">✉</div>
       </div>
     </div>
@@ -245,17 +297,23 @@ Anh khoẻ không anh?</p>
       <div class="sign">— D.anh</div>
       <div class="actions">
         <button type="button" id="replayBtn">Xem lại hiệu ứng</button>
+        <button type="button" class="secondary" id="peekBtn">Kẹp lại nửa thư</button>
         <button type="button" class="secondary" id="closeBtn">Gấp phong bì</button>
       </div>
     </article>
   </main>
 
   <script>
+    const stage = document.getElementById("stage");
     const wrap = document.getElementById("envelopeWrap");
+    const paperSheet = document.getElementById("paperSheet");
     const letter = document.getElementById("letter");
     const hint = document.getElementById("hint");
     const replayBtn = document.getElementById("replayBtn");
+    const peekBtn = document.getElementById("peekBtn");
     const closeBtn = document.getElementById("closeBtn");
+
+    let state = "closed"; // closed -> peeking -> reading
 
     function spawnHearts(count = 14) {
       const icons = ["♡", "✦", "✿"];
@@ -271,30 +329,58 @@ Anh khoẻ không anh?</p>
       }
     }
 
-    function openLetter() {
-      wrap.classList.add("open");
-      hint.style.opacity = "0";
+    function setPeeking() {
+      state = "peeking";
+      stage.classList.remove("reading");
+      letter.classList.remove("show");
+      wrap.classList.add("peeking");
+      hint.textContent = "Thư đang thò nửa ra — chạm vào tờ giấy để rút ra đọc";
+    }
+
+    function openFullLetter() {
+      state = "reading";
+      stage.classList.add("reading");
       setTimeout(() => {
         letter.classList.add("show");
+        hint.textContent = "";
         spawnHearts(16);
-      }, 180);
+      }, 140);
     }
 
-    function closeLetter() {
+    function closeEnvelope() {
+      state = "closed";
+      stage.classList.remove("reading");
       letter.classList.remove("show");
-      wrap.classList.remove("open");
-      hint.style.opacity = "1";
+      wrap.classList.remove("peeking");
+      hint.textContent = "Chạm vào phong bì để mở nắp nhé";
     }
 
-    wrap.addEventListener("click", openLetter);
+    wrap.addEventListener("click", (e) => {
+      if (state === "closed") {
+        setPeeking();
+      } else if (state === "peeking" && e.target.closest("#paperSheet")) {
+        openFullLetter();
+      }
+    });
+
+    paperSheet.addEventListener("click", (e) => {
+      if (state === "peeking") {
+        e.stopPropagation();
+        openFullLetter();
+      }
+    });
+
     wrap.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openLetter();
+        if (state === "closed") setPeeking();
+        else if (state === "peeking") openFullLetter();
       }
     });
+
     replayBtn.addEventListener("click", () => spawnHearts(14));
-    closeBtn.addEventListener("click", closeLetter);
+    peekBtn.addEventListener("click", setPeeking);
+    closeBtn.addEventListener("click", closeEnvelope);
   </script>
 </body>
 </html>
