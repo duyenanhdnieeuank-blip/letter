@@ -141,3 +141,217 @@
 
     .sign {
       text-align: right;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--muted);
+    }
+
+    /* Mặt trước phong bì che phần đáy tờ thư */
+    .pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: var(--env-side);
+      clip-path: polygon(0 30%, 50% 66%, 100% 30%, 100% 100%, 0 100%);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .pocket::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--env-front);
+      clip-path: polygon(0 100%, 50% 52%, 100% 100%);
+      border-radius: 0 0 18px 18px;
+    }
+
+    /* Trái tim nhỏ ngay điểm giao mặt trước giống ảnh mẫu */
+    .mini-heart {
+      position: absolute;
+      left: 50%;
+      top: 63%;
+      transform: translate(-50%, -50%);
+      font-size: 22px;
+      color: var(--heart);
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(255, 77, 90, 0.25));
+      transition: transform 0.4s ease;
+    }
+
+    .stage.open .mini-heart {
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    /* Nắp phong bì */
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 64%;
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.01s linear 0.25s;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .stage.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Nút điều khiển bên dưới (chỉ hiện sau khi mở) */
+    .actions {
+      margin-top: 175px;
+      display: flex;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.4s ease 0.55s, transform 0.4s ease 0.55s;
+    }
+
+    .actions.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--env-back);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(242, 123, 132, 0.3);
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid rgba(242, 123, 132, 0.35);
+      box-shadow: none;
+    }
+
+    .heart-float {
+      position: fixed;
+      bottom: -20px;
+      font-size: 18px;
+      pointer-events: none;
+      animation: floatUp linear forwards;
+      opacity: 0.85;
+      z-index: 20;
+    }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-110vh) rotate(24deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .stage { width: 300px; height: 210px; }
+      .stage.open .paper { height: 305px; transform: translateY(-96px) rotate(4deg); }
+      .paper h1 { font-size: 18px; }
+      .paper p { font-size: 15.5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <div class="hint" id="hint">Chạm vào phong bì để mở thư nhé</div>
+
+    <div class="stage" id="stage">
+      <div class="envelope-wrap" id="envelopeWrap" role="button" tabindex="0" aria-label="Mở thư">
+        <div class="envelope-back"></div>
+
+        <article class="paper" id="paper">
+          <div class="paper-content">
+            <h1>Gửi Tăng Hoàng Khải,</h1>
+            <p>Bao tuần, bao tháng
+Ngàn câu như một
+Tối nay cũng vậy
+Anh khoẻ không anh?</p>
+            <div class="sign">— D.anh</div>
+          </div>
+        </article>
+
+        <div class="pocket"></div>
+        <div class="mini-heart">❤</div>
+        <div class="flap"></div>
+      </div>
+    </div>
+
+    <div class="actions" id="actions">
+      <button type="button" id="replayBtn">Thả thêm tim</button>
+      <button type="button" class="secondary" id="closeBtn">Gấp phong bì</button>
+    </div>
+  </main>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const wrap = document.getElementById("envelopeWrap");
+    const hint = document.getElementById("hint");
+    const actions = document.getElementById("actions");
+    const replayBtn = document.getElementById("replayBtn");
+    const closeBtn = document.getElementById("closeBtn");
+
+    let isOpen = false;
+
+    function spawnHearts(count = 14) {
+      const icons = ["❤", "♡", "✦", "✿"];
+      const colors = ["#ff4d5a", "#ff8c94", "#f7a1a8", "#ffb8be"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "heart-float";
+        el.textContent = icons[i % icons.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = (3.4 + Math.random() * 2.4) + "s";
+        el.style.color = colors[i % colors.length];
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6500);
+      }
+    }
+
+    function openLetter() {
+      if (isOpen) return;
+      isOpen = true;
+      stage.classList.add("open");
+      actions.classList.add("show");
+      hint.style.opacity = "0";
+      setTimeout(() => spawnHearts(16), 300);
+    }
+
+    function closeLetter() {
+      isOpen = false;
+      stage.classList.remove("open");
+      actions.classList.remove("show");
+      hint.style.opacity = "1";
+    }
+
+    wrap.addEventListener("click", () => {
+      if (!isOpen) openLetter();
+    });
+
+    wrap.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (!isOpen) openLetter();
+      }
+    });
+
+    replayBtn.addEventListener("click", () => spawnHearts(14));
+    closeBtn.addEventListener("click", closeLetter);
+  </script>
+</body>
+</html>
