@@ -17,6 +17,7 @@
       --env-back: #f27b84;
       --env-flap: #ff8c94;
       --heart: #ff4d5a;
+      --ribbon: #b9663c;
       --ink: #3e322c;
       --muted: #7a6464;
     }
@@ -64,7 +65,7 @@
 
     /* Khi mở: cả phong bì trượt xuống dưới & nghiêng xéo nhẹ */
     .stage.open {
-      transform: translateY(160px) rotate(-5deg);
+      transform: translateY(165px) rotate(-5deg);
     }
 
     .envelope-wrap {
@@ -83,6 +84,33 @@
       border-radius: 18px;
       box-shadow: 0 18px 38px rgba(190, 85, 95, 0.22);
       z-index: 1;
+    }
+
+    /* Nhành hoa trắng & lá xanh thò ra hai bên khi mở thư */
+    .bouquet {
+      position: absolute;
+      left: -24px;
+      right: -24px;
+      bottom: 30px;
+      height: 240px;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(50px) scale(0.82);
+      transition:
+        opacity 0.55s ease 0.15s,
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+
+    .stage.open .bouquet {
+      opacity: 1;
+      transform: translateY(-95px) scale(1);
+    }
+
+    .bouquet svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
     }
 
     /* Tờ thư có texture giấy */
@@ -110,7 +138,7 @@
       box-shadow:
         inset 0 0 28px rgba(165, 130, 95, 0.14),
         0 10px 26px rgba(80, 45, 45, 0.12);
-      z-index: 2;
+      z-index: 3;
       overflow: hidden;
       transition:
         height 0.8s cubic-bezier(0.22, 1, 0.36, 1),
@@ -200,7 +228,7 @@
       transform: rotate(-2deg);
     }
 
-    /* Mặt trước phong bì che phần đáy tờ thư */
+    /* Mặt trước phong bì che phần đáy tờ thư & cuống hoa */
     .pocket {
       position: absolute;
       inset: 0;
@@ -220,22 +248,22 @@
       border-radius: 0 0 18px 18px;
     }
 
-    /* Trái tim nhỏ ngay điểm giao mặt trước */
-    .mini-heart {
+    /* Sợi dây & nơ thắt quấn ngang phong bì giống ảnh mẫu */
+    .ribbon-wrap {
       position: absolute;
-      left: 50%;
-      top: 63%;
-      transform: translate(-50%, -50%);
-      font-size: 22px;
-      color: var(--heart);
+      left: -4px;
+      right: -4px;
+      top: 50%;
+      height: 110px;
       z-index: 5;
       pointer-events: none;
-      filter: drop-shadow(0 2px 4px rgba(255, 77, 90, 0.25));
-      transition: transform 0.4s ease;
     }
 
-    .stage.open .mini-heart {
-      transform: translate(-50%, -50%) scale(1.12);
+    .ribbon-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 2px 3px rgba(120, 60, 35, 0.22));
     }
 
     /* Nắp phong bì */
@@ -260,7 +288,7 @@
 
     /* Nút điều khiển bên dưới (chỉ hiện sau khi mở) */
     .actions {
-      margin-top: 175px;
+      margin-top: 180px;
       display: flex;
       gap: 10px;
       opacity: 0;
@@ -328,6 +356,69 @@
       <div class="envelope-wrap" id="envelopeWrap" role="button" tabindex="0" aria-label="Mở thư">
         <div class="envelope-back"></div>
 
+        <!-- Nhành hoa trắng & lá xanh thò ra hai bên tờ thư -->
+        <div class="bouquet" aria-hidden="true">
+          <svg viewBox="0 0 380 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cành hoa bên trái -->
+            <path d="M95 215 Q68 150 42 105" stroke="#9aa85a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M84 185 Q46 168 25 142" stroke="#9aa85a" stroke-width="3" stroke-linecap="round"/>
+            <!-- Lá xanh bên trái -->
+            <path d="M52 145 C22 135 12 108 32 102 C48 98 60 122 52 145 Z" fill="#a8b468"/>
+            <path d="M68 175 C42 182 28 164 40 150 C52 138 72 155 68 175 Z" fill="#b8c47a"/>
+            <path d="M72 125 C50 100 58 70 76 82 C90 92 84 115 72 125 Z" fill="#9ea85a"/>
+            <!-- Hoa trắng nhỏ bên trái 1 -->
+            <g transform="translate(36, 98) rotate(-18)">
+              <ellipse cx="0" cy="-14" rx="7" ry="13" fill="#fffaf3"/>
+              <ellipse cx="13" cy="-4" rx="7" ry="13" transform="rotate(72 13 -4)" fill="#fff6eb"/>
+              <ellipse cx="8" cy="11" rx="7" ry="13" transform="rotate(144 8 11)" fill="#fffaf3"/>
+              <ellipse cx="-8" cy="11" rx="7" ry="13" transform="rotate(-144 -8 11)" fill="#fff6eb"/>
+              <ellipse cx="-13" cy="-4" rx="7" ry="13" transform="rotate(-72 -13 -4)" fill="#fffaf3"/>
+              <circle cx="0" cy="0" r="5.5" fill="#d9c66c"/>
+              <circle cx="0" cy="0" r="2.2" fill="#8f7e38"/>
+            </g>
+            <!-- Hoa trắng nhỏ bên trái 2 -->
+            <g transform="translate(22, 140) scale(0.75) rotate(12)">
+              <ellipse cx="0" cy="-14" rx="7" ry="13" fill="#fffaf3"/>
+              <ellipse cx="13" cy="-4" rx="7" ry="13" transform="rotate(72 13 -4)" fill="#fff6eb"/>
+              <ellipse cx="8" cy="11" rx="7" ry="13" transform="rotate(144 8 11)" fill="#fffaf3"/>
+              <ellipse cx="-8" cy="11" rx="7" ry="13" transform="rotate(-144 -8 11)" fill="#fff6eb"/>
+              <ellipse cx="-13" cy="-4" rx="7" ry="13" transform="rotate(-72 -13 -4)" fill="#fffaf3"/>
+              <circle cx="0" cy="0" r="5.5" fill="#d9c66c"/>
+            </g>
+            <!-- Nụ hoa trắng bên trái -->
+            <path d="M52 72 C48 56 60 50 64 66 C66 74 58 80 52 72 Z" fill="#fff5e9"/>
+
+            <!-- Cành hoa bên phải -->
+            <path d="M285 215 Q318 148 340 96" stroke="#9aa85a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M298 182 Q335 162 356 135" stroke="#9aa85a" stroke-width="3" stroke-linecap="round"/>
+            <!-- Lá xanh bên phải -->
+            <path d="M326 142 C354 134 368 106 348 100 C332 95 318 120 326 142 Z" fill="#a8b468"/>
+            <path d="M312 178 C338 184 354 166 342 152 C330 140 308 158 312 178 Z" fill="#b8c47a"/>
+            <path d="M308 118 C328 92 320 64 304 78 C290 90 296 110 308 118 Z" fill="#9ea85a"/>
+            <!-- Hoa trắng nhỏ bên phải 1 -->
+            <g transform="translate(344, 92) rotate(18)">
+              <ellipse cx="0" cy="-14" rx="7" ry="13" fill="#fffaf3"/>
+              <ellipse cx="13" cy="-4" rx="7" ry="13" transform="rotate(72 13 -4)" fill="#fff6eb"/>
+              <ellipse cx="8" cy="11" rx="7" ry="13" transform="rotate(144 8 11)" fill="#fffaf3"/>
+              <ellipse cx="-8" cy="11" rx="7" ry="13" transform="rotate(-144 -8 11)" fill="#fff6eb"/>
+              <ellipse cx="-13" cy="-4" rx="7" ry="13" transform="rotate(-72 -13 -4)" fill="#fffaf3"/>
+              <circle cx="0" cy="0" r="5.5" fill="#d9c66c"/>
+              <circle cx="0" cy="0" r="2.2" fill="#8f7e38"/>
+            </g>
+            <!-- Hoa trắng nhỏ bên phải 2 -->
+            <g transform="translate(358, 134) scale(0.75) rotate(-14)">
+              <ellipse cx="0" cy="-14" rx="7" ry="13" fill="#fffaf3"/>
+              <ellipse cx="13" cy="-4" rx="7" ry="13" transform="rotate(72 13 -4)" fill="#fff6eb"/>
+              <ellipse cx="8" cy="11" rx="7" ry="13" transform="rotate(144 8 11)" fill="#fffaf3"/>
+              <ellipse cx="-8" cy="11" rx="7" ry="13" transform="rotate(-144 -8 11)" fill="#fff6eb"/>
+              <ellipse cx="-13" cy="-4" rx="7" ry="13" transform="rotate(-72 -13 -4)" fill="#fffaf3"/>
+              <circle cx="0" cy="0" r="5.5" fill="#d9c66c"/>
+            </g>
+            <!-- Nụ hoa trắng bên phải -->
+            <path d="M326 68 C332 52 320 46 314 62 C312 70 320 76 326 68 Z" fill="#fff5e9"/>
+          </svg>
+        </div>
+
         <article class="paper" id="paper">
           <div class="paper-content">
             <h1 class="handwrite">Gửi Tăng Hoàng Khải,</h1>
@@ -340,7 +431,23 @@
         </article>
 
         <div class="pocket"></div>
-        <div class="mini-heart">❤</div>
+
+        <!-- Dây & nơ màu nâu đất quấn quanh phong bì -->
+        <div class="ribbon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 338 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Sợi dây quấn ngang mặt trước -->
+            <path d="M0 16 Q169 44 338 16" stroke="#b9663c" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Hai tai nơ mềm mại -->
+            <path d="M169 32 C136 16 112 46 130 62 C142 72 158 50 169 32 Z" stroke="#b9663c" stroke-width="4.2" fill="none" stroke-linejoin="round"/>
+            <path d="M169 32 C202 16 226 46 208 62 C196 72 180 50 169 32 Z" stroke="#b9663c" stroke-width="4.2" fill="none" stroke-linejoin="round"/>
+            <!-- Hai đuôi dây rủ xuống -->
+            <path d="M169 34 Q158 64 146 92" stroke="#b9663c" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M169 34 Q188 62 214 84" stroke="#b9663c" stroke-width="4.2" stroke-linecap="round"/>
+            <!-- Nút thắt ở giữa -->
+            <circle cx="169" cy="32" r="5.5" fill="#9e522d"/>
+          </svg>
+        </div>
+
         <div class="flap"></div>
       </div>
     </div>
